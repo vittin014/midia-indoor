@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Document</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Botão fixo no canto superior direito */
+    #adminOpenBtn, #uploadBtn {
+  background-color: transparent; /* sem fundo */
+  color: transparent;            /* texto invisível */
+  border: none;                  /* sem borda */
+  padding: 10px 16px;            /* mantém o tamanho para clique */
+  cursor: pointer;
+  position: fixed;
+  top: 10px;
+  right: 10px; /* ou left: 10px para uploadBtn */
+  z-index: 9999;
+  user-select: none;
+}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Botão de upload -->
+    <button id="uploadBtn" title="Enviar mídia">Upload</button>
+
+    <section id="video" class="active">
+  <video id="videoPlayer" autoplay muted loop controls></video>
+
+  <script>
+    // Carrega o vídeo mais recente da pasta /assets/videos
+    fetch('/api/video-recente')
+      .then(res => res.json())
+      .then(data => {
+        const player = document.getElementById('videoPlayer');
+        player.src = data.video;
+      })
+      .catch(() => {
+        document.getElementById('video').innerHTML = '<p>Erro ao carregar vídeo.</p>';
+      });
+  </script>
+</section>
+
+    <section id="instagram">
+      <h2>Instagram</h2>
+      <div class="feed">Simulação de postagens...</div>
+    </section>
+
+    <section id="galeria">
+      <h2>Galeria de Fotos</h2>
+      <div class="fotos">
+        <img src="assets/imagens/play1.jpeg" />
+        <img src="assets/imagens/play2.jpeg" />
+      </div>
+    </section>
+
+    <section id="noticias">
+      <h2>Notícias</h2>
+      <ul id="noticias-lista">
+        <li>Notícia 1</li>
+        <li>Notícia 2</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer class="abas">
+    <span data-index="0">Vídeo</span>
+    <span data-index="1">Instagram</span>
+    <span data-index="2">Galeria</span>
+    <span data-index="3">Notícias</span>
+  </footer>
+
+  <!-- Botão Admin fixo -->
+  <button id="adminOpenBtn" title="Abrir painel admin">Admin</button>
+
+  <script src="script.js"></script>
+  <script>
+    // Botão Upload redireciona para admin.html
+    document.getElementById('uploadBtn').addEventListener('click', () => {
+      window.location.href = 'admin.html';
+    });
+
+    // Botão Admin abre admin.html numa nova aba
+    document.getElementById('adminOpenBtn').addEventListener('click', () => {
+      window.open('admin.html', '_blank');
+    });
+  </script>
+</body>
+</html>

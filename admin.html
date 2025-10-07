@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin - Upload de Mídia</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #f9f9f9;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+    }
+
+    .button-group {
+      margin-bottom: 30px;
+      display: flex;
+      gap: 20px;
+    }
+
+    .button-group button {
+      padding: 12px 24px;
+      font-size: 16px;
+      cursor: pointer;
+      background-color: black;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      user-select: none;
+      transition: background-color 0.3s ease;
+    }
+
+    .button-group button:hover {
+      background-color: #333;
+    }
+
+    .upload-box {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      width: 320px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .upload-box input[type="file"] {
+      display: none;
+    }
+
+    .upload-box label {
+      display: inline-block;
+      padding: 12px 24px;
+      background-color: black;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    .upload-box label:hover {
+      background-color: #333;
+    }
+
+    .message {
+      margin-top: 10px;
+      font-weight: bold;
+      min-height: 24px;
+      color: green;
+    }
+
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Painel de Upload</h1>
+
+  <div class="button-group">
+    <button id="btnImagens">Enviar Imagens</button>
+    <button id="btnVideos">Enviar Vídeos</button>
+  </div>
+
+  <div id="uploadImagens" class="upload-box">
+    <h2>Enviar Imagens</h2>
+    <input type="file" id="inputImagens" accept="image/*" />
+    <label for="inputImagens">Selecionar Imagem</label>
+    <div id="msgImagens" class="message"></div>
+  </div>
+
+  <div id="uploadVideos" class="upload-box">
+    <h2>Enviar Vídeos</h2>
+    <input type="file" id="inputVideos" accept="video/*" />
+    <label for="inputVideos">Selecionar Vídeo</label>
+    <div id="msgVideos" class="message"></div>
+  </div>
+
+  <script>
+    // Pega os botões de escolha
+    const btnImagens = document.getElementById('btnImagens');
+    const btnVideos = document.getElementById('btnVideos');
+
+    // Contêineres de upload
+    const uploadImagens = document.getElementById('uploadImagens');
+    const uploadVideos = document.getElementById('uploadVideos');
+
+    // Mostrar somente o upload clicado
+    btnImagens.addEventListener('click', () => {
+      uploadImagens.style.display = 'flex';
+      uploadVideos.style.display = 'none';
+      clearMessages();
+    });
+
+    btnVideos.addEventListener('click', () => {
+      uploadVideos.style.display = 'flex';
+      uploadImagens.style.display = 'none';
+      clearMessages();
+    });
+
+    // Limpar mensagens
+    function clearMessages() {
+      document.getElementById('msgImagens').textContent = '';
+      document.getElementById('msgVideos').textContent = '';
+    }
+
+    // Função para enviar arquivo via fetch
+    function enviarArquivo(inputElement, tipo, messageElement) {
+  const arquivo = inputElement.files[0];
+  if (!arquivo) {
+    messageElement.textContent = 'Nenhum arquivo selecionado.';
+    messageElement.classList.add('error');
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('arquivo', arquivo);
+
+  const endpoint = tipo === 'videos' ? '/upload/video' : '/upload/imagem';
+
+  fetch(endpoint, {
+    method: 'POST',
+    body: formData
+  })
+  .then(res => res.json())
+  .then(data => {
+    messageElement.classList.remove('error');
+    messageElement.textContent = data.message || 'Upload realizado com sucesso!';
+    inputElement.value = ''; // limpa o input para permitir novo upload
+  })
+  .catch(() => {
+    messageElement.classList.add('error');
+    messageElement.textContent = 'Erro ao enviar arquivo.';
+  });
+}
+
+    // Inputs e mensagens
+    const inputImagens = document.getElementById('inputImagens');
+    const msgImagens = document.getElementById('msgImagens');
+
+    inputImagens.addEventListener('change', () => {
+      enviarArquivo(inputImagens, 'imagens', msgImagens);
+    });
+
+    const inputVideos = document.getElementById('inputVideos');
+    const msgVideos = document.getElementById('msgVideos');
+
+    inputVideos.addEventListener('change', () => {
+      enviarArquivo(inputVideos, 'videos', msgVideos);
+    });
+
+    // Inicialmente não mostrar nenhum upload
+    uploadImagens.style.display = 'none';
+    uploadVideos.style.display = 'none';
+  </script>
+
+</body>
+</html>
